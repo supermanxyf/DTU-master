@@ -1,0 +1,11 @@
+# Modbus RTU模块依赖
+# 串口通信（RS232）
+pyserial>=3.5
+# CAN总线通信
+python-can>=4.3.0
+# 类型提示支持（Python < 3.9）
+typing-extensions>=4.0.0
+# Redis缓存
+redis>=4.5.5
+# 数据库连接
+pymysql>=1.0.2

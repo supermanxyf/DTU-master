@@ -1,0 +1,4 @@
+1.首先配置环境
+pip install pyserial  #串口通信库
+pip install python-can canopen  # 安装CAN总线库：python-can canopen
+pip install flask#安装flask框架
