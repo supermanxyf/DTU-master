@@ -90,17 +90,6 @@
                   <el-icon><Edit /></el-icon>
                 </el-button>
               </el-tooltip>
-
-              <el-tooltip content="删除仓库" placement="top">
-                <el-button
-                  type="danger"
-                  size="small"
-                  circle
-                  @click="confirmDelete(repo)"
-                >
-                  <el-icon><Delete /></el-icon>
-                </el-button>
-              </el-tooltip>
             </div>
           </div>
         </el-card>
@@ -226,7 +215,7 @@
 <script setup name="Index">
 import { ref, reactive, computed, onMounted, getCurrentInstance } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import {
   Search,
   Plus,
@@ -234,7 +223,6 @@ import {
   Document,
   Download,
   Edit,
-  Delete,
   Lock,
   Unlock
 } from '@element-plus/icons-vue'
@@ -442,37 +430,6 @@ const downloadRepository = (repo) => {
   // link.href = `/api/repositories/${repo.id}/download`
   // link.download = `${repo.name}.zip`
   // link.click()
-}
-
-const confirmDelete = (repo) => {
-  ElMessageBox.confirm(
-    `确定要删除仓库 "${repo.name}" 吗？此操作不可撤销。`,
-    '删除确认',
-    {
-      confirmButtonText: '确定删除',
-      cancelButtonText: '取消',
-      type: 'warning',
-      confirmButtonClass: 'el-button--danger'
-    }
-  ).then(() => {
-    deleteRepository(repo)
-  }).catch(() => {
-    ElMessage.info('已取消删除')
-  })
-}
-
-const deleteRepository = (repo) => {
-  loading.value = true
-
-  // 模拟API调用
-  setTimeout(() => {
-    const index = repositories.value.findIndex(r => r.id === repo.id)
-    if (index > -1) {
-      repositories.value.splice(index, 1)
-    }
-    loading.value = false
-    ElMessage.success(`仓库 ${repo.name} 已删除`)
-  }, 1000)
 }
 
 // 工具函数

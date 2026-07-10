@@ -117,18 +117,6 @@ export const constantRoutes = [
             }
         ]
     },
-    {
-        path: '/store',
-        component: Layout,
-        children: [
-            {
-                path: 'index',
-                component: () => import('@/components/iFrame/index.vue'),
-                name: 'Store',
-                meta: {title: '商城', icon: 'shopping'}
-            }
-        ]
-    },
 ]
 
 // 动态路由，基于用户权限动态去加载

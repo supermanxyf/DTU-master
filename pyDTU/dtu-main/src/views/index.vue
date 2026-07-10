@@ -1035,16 +1035,21 @@ const initWaterUsageChart = () => {
   const waterUsageData = []
   const today = new Date()
 
+  // 将todayWaterAmount转换为数字，确保数值计算正确
+  const baseUsageNum = parseFloat(waterMeterDetailForm.todayWaterAmount) || 1000
+
   for (let i = 6; i >= 0; i--) {
     const date = new Date(today)
     date.setDate(date.getDate() - i)
     dates.push(date.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' }))
 
     // 生成模拟用水量数据（基于设备当前用水量的变化）
-    const baseUsage = waterMeterDetailForm.todayWaterAmount || 1000
     const randomVariation = (Math.random() - 0.5) * 500
-    waterUsageData.push(Math.max(0, baseUsage + randomVariation))
+    waterUsageData.push(Math.max(0, baseUsageNum + randomVariation))
   }
+
+  console.log('图表日期数据:', dates)
+  console.log('图表用水量数据:', waterUsageData)
 
   const option = {
     title: {

@@ -7,66 +7,6 @@
 
     <!-- 设置内容 -->
     <div class="setting-content">
-      <!-- 账户安全卡片 -->
-      <el-card class="setting-card" shadow="hover">
-        <template #header>
-          <div class="card-header">
-            <el-icon class="header-icon"><Lock /></el-icon>
-            <span class="header-title">账户安全</span>
-          </div>
-        </template>
-
-        <!-- 修改密码表单 -->
-        <el-form
-          ref="passwordFormRef"
-          :model="passwordForm"
-          :rules="passwordRules"
-          label-width="120px"
-          class="password-form"
-        >
-          <el-form-item label="当前密码" prop="currentPassword">
-            <el-input
-              v-model="passwordForm.currentPassword"
-              type="password"
-              placeholder="请输入当前密码"
-              show-password
-              clearable
-            />
-          </el-form-item>
-
-          <el-form-item label="新密码" prop="newPassword">
-            <el-input
-              v-model="passwordForm.newPassword"
-              type="password"
-              placeholder="请输入新密码"
-              show-password
-              clearable
-            />
-          </el-form-item>
-
-          <el-form-item label="确认新密码" prop="confirmPassword">
-            <el-input
-              v-model="passwordForm.confirmPassword"
-              type="password"
-              placeholder="请再次输入新密码"
-              show-password
-              clearable
-            />
-          </el-form-item>
-
-          <el-form-item>
-            <el-button type="primary" @click="handlePasswordChange" :loading="passwordLoading">
-              <el-icon><Check /></el-icon>
-              更新密码
-            </el-button>
-            <el-button @click="resetPasswordForm">
-              <el-icon><Refresh /></el-icon>
-              重置
-            </el-button>
-          </el-form-item>
-        </el-form>
-      </el-card>
-
       <!-- 危险操作卡片 -->
       <el-card class="setting-card danger-card" shadow="hover">
         <template #header>
@@ -197,35 +137,23 @@
 </template>
 
 <script setup name="Setting">
-import { ref, reactive, computed, getCurrentInstance } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ref, computed } from 'vue'
+import { ElMessage } from 'element-plus'
 import {
-  Lock,
-  Check,
-  Refresh,
   Warning,
   Delete,
   WarningFilled,
-  CircleCloseFilled
+  CircleCloseFilled,
+  Check
 } from '@element-plus/icons-vue'
 
-const { proxy } = getCurrentInstance()
-
 // 响应式数据
-const passwordLoading = ref(false)
 const deleteDialogVisible = ref(false)
 const selectRepoDialogVisible = ref(false)
 const deleteLoading = ref(false)
 const confirmationInput = ref('')
 const confirmationError = ref(false)
 const selectedRepository = ref(null)
-
-// 密码表单
-const passwordForm = reactive({
-  currentPassword: '',
-  newPassword: '',
-  confirmPassword: ''
-})
 
 // 模拟仓库数据
 const repositories = ref([
@@ -259,80 +187,12 @@ const repositories = ref([
   }
 ])
 
-// 表单验证规则
-const passwordRules = {
-  currentPassword: [
-    { required: true, message: '请输入当前密码', trigger: 'blur' },
-    { min: 6, message: '密码长度不能少于6位', trigger: 'blur' }
-  ],
-  newPassword: [
-    { required: true, message: '请输入新密码', trigger: 'blur' },
-    { min: 8, message: '新密码长度不能少于8位', trigger: 'blur' },
-    {
-      pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/,
-      message: '密码必须包含大小写字母、数字和特殊字符',
-      trigger: 'blur'
-    }
-  ],
-  confirmPassword: [
-    { required: true, message: '请确认新密码', trigger: 'blur' },
-    {
-      validator: (rule, value, callback) => {
-        if (value !== passwordForm.newPassword) {
-          callback(new Error('两次输入的密码不一致'))
-        } else {
-          callback()
-        }
-      },
-      trigger: 'blur'
-    }
-  ]
-}
-
 // 计算属性
 const isConfirmationValid = computed(() => {
   return confirmationInput.value === selectedRepository.value?.name && !confirmationError.value
 })
 
 // 方法
-const handlePasswordChange = () => {
-  proxy.$refs.passwordFormRef.validate((valid) => {
-    if (valid) {
-      passwordLoading.value = true
-
-      // 模拟API调用
-      setTimeout(() => {
-        ElMessage.success('密码修改成功')
-        passwordLoading.value = false
-        resetPasswordForm()
-      }, 2000)
-
-      // 实际API调用
-      // changePassword({
-      //   currentPassword: passwordForm.currentPassword,
-      //   newPassword: passwordForm.newPassword
-      // }).then(() => {
-      //   ElMessage.success('密码修改成功')
-      //   passwordLoading.value = false
-      //   resetPasswordForm()
-      // }).catch(() => {
-      //   passwordLoading.value = false
-      // })
-    }
-  })
-}
-
-const resetPasswordForm = () => {
-  Object.assign(passwordForm, {
-    currentPassword: '',
-    newPassword: '',
-    confirmPassword: ''
-  })
-  if (proxy.$refs.passwordFormRef) {
-    proxy.$refs.passwordFormRef.resetFields()
-  }
-}
-
 const showDeleteDialog = () => {
   selectRepoDialogVisible.value = true
 }

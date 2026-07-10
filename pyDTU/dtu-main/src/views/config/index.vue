@@ -374,6 +374,7 @@ const configSavePath = ref('/config/')
 const rawConfigContent = ref('')
 const uploadRef = ref(null)
 const importedFile = ref(null)
+const selectedDirectoryHandle = ref(null)
 
 // 配置分组
 const configSections = reactive({
@@ -903,12 +904,26 @@ const convertToXml = (obj) => {
 }
 
 // 操作方法
-const selectSavePath = () => {
-  ElMessage.info('在实际项目中，这里会打开文件夹选择对话框')
-  // 在实际项目中，可以使用 Electron 的 dialog.showOpenDialog 或浏览器的文件API
+const selectSavePath = async () => {
+  try {
+    // 使用 File System Access API 打开文件夹选择对话框
+    const directoryHandle = await window.showDirectoryPicker({
+      mode: 'readwrite'
+    })
+    
+    selectedDirectoryHandle.value = directoryHandle
+    configSavePath.value = directoryHandle.name
+    
+    ElMessage.success(`已选择保存路径: ${directoryHandle.name}`)
+  } catch (error) {
+    if (error.name !== 'AbortError') {
+      ElMessage.error('无法访问文件系统，请尝试选择其他文件夹或使用浏览器默认下载')
+      console.error('文件夹选择错误:', error)
+    }
+  }
 }
 
-const generateAndDownload = () => {
+const generateAndDownload = async () => {
   if (!hasSelectedItems.value) {
     ElMessage.warning('请先选择要配置的项目')
     return
@@ -918,18 +933,33 @@ const generateAndDownload = () => {
   const content = formatConfigContent(config, configFileFormat.value)
   const fileName = `${configFileName.value}.${configFileFormat.value}`
 
-  // 创建下载链接
-  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = fileName
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
-  URL.revokeObjectURL(url)
+  try {
+    // 如果用户已选择保存目录，使用 File System Access API 直接写入文件
+    if (selectedDirectoryHandle.value) {
+      const fileHandle = await selectedDirectoryHandle.value.getFileHandle(fileName, { create: true })
+      const writable = await fileHandle.createWritable()
+      await writable.write(content)
+      await writable.close()
+      
+      ElMessage.success(`配置文件 ${fileName} 已保存到 ${selectedDirectoryHandle.value.name}`)
+    } else {
+      // 降级方案：使用浏览器默认下载行为
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = fileName
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      URL.revokeObjectURL(url)
 
-  ElMessage.success(`配置文件 ${fileName} 已生成并下载`)
+      ElMessage.success(`配置文件 ${fileName} 已生成并下载`)
+    }
+  } catch (error) {
+    console.error('文件保存错误:', error)
+    ElMessage.error('文件保存失败，请重试')
+  }
 }
 
 const previewConfig = () => {

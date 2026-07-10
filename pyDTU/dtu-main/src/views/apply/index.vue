@@ -6,7 +6,7 @@
         <el-col :span="12">
           <div class="page-title">
             <h2>应用</h2>
-            <p>管理和上传您的配置文件到应用商城</p>
+            <p>管理和上传您的配置文件</p>
           </div>
         </el-col>
         <el-col :span="12" style="text-align: right">
@@ -266,11 +266,9 @@ let cursorTimer = null
 // 方法
 const goToMarketplace = () => {
   ElMessage.info('正在跳转到应用商城...')
-  // 这里可以添加实际的跳转逻辑
-  window.open('https://marketplace.dtu.com', '_blank')
+  // 跳转到商城主页面
+  window.open('http://localhost:8082', '_blank')
 }
-
-
 
 const refreshFileList = () => {
   ElMessage.success('文件列表已刷新')
@@ -459,7 +457,7 @@ const showHelp = () => {
   const helpText = [
     '可用命令:',
     '  help                    - 显示此帮助信息',
-    '  upload <filename>       - 上传配置文件到商城',
+    '  upload <filename>       - 上传配置文件',
     '  list, ls               - 列出已上传的文件',
     '  status                 - 显示上传状态',
     '  delete <filename>      - 删除指定文件',
